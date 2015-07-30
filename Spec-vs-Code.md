@@ -7,25 +7,26 @@ This document describes version 3 of the Off-the-Record Messaging protocol. The 
 ###Very high level overview
 
 OTR assumes a network model which provides in-order delivery of messages, but that some messages may not get delivered at all (for example, if the user disconnects). There may be an active attacker, who is allowed to perform a Denial of Service attack, but not to learn the contents of messages.
-+ Alice signals to Bob that she would like (using an OTR Query Message) or is willing (using a whitespace-tagged plaintext message) to use OTR to communicate. Either mechanism should convey the version(s) of OTR that Alice is willing to use.
+* Alice signals to Bob that she would like (using an OTR Query Message) or is willing (using a whitespace-tagged plaintext message) to use OTR to communicate. Either mechanism should convey the version(s) of OTR that Alice is willing to use.
 
-+ Bob initiates the authenticated key exchange (AKE) with Alice. Versions 2 and 3 of OTR use a variant of the SIGMA protocol as its AKE.
-* [Receives query message](https://github.com/twstrike/otr3/blob/master/conversation.go#L126)
-* [Process Query Message](https://github.com/twstrike/otr3/blob/master/query.go#L61)
-* [Analyze if is valid version](https://github.com/twstrike/otr3/blob/master/query.go#L31)
-* [Sets the version to the conversation](https://github.com/twstrike/otr3/blob/master/query.go#L31)
-    //this logic is duplicated in [receiveAKE:L48](https://github.com/twstrike/otr3/blob/master/auth_state_machine.go#L48)
-* [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/query.go#L70)
-    //Duplicated code: 
-    // dhCommitMessage initilize authState machine
-    // ensureAKE initialize authState machine. 
-    // Maybe dhCommitMessage shouldn't initialize stateMachine
+* Bob initiates the authenticated key exchange (AKE) with Alice. Versions 2 and 3 of OTR use a variant of the SIGMA protocol as its AKE.
+Our code
+  * [Receives query message](https://github.com/twstrike/otr3/blob/master/conversation.go#L126)
+  * [Process Query Message](https://github.com/twstrike/otr3/blob/master/query.go#L61)
+  * [Analyze if is valid version](https://github.com/twstrike/otr3/blob/master/query.go#L31)
+  * [Sets the version to the conversation](https://github.com/twstrike/otr3/blob/master/query.go#L31)
+    * **this logic is duplicated in** [receiveAKE:L48](https://github.com/twstrike/otr3/blob/master/auth_state_machine.go#L48) 
+  * [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/query.go#L70)
+    * **Duplicated code:** 
+    * **dhCommitMessage initilize authState machine**
+    * **ensureAKE initialize authState machine.** 
+    * **Maybe dhCommitMessage shouldn't initialize stateMachine**
 
-* [Receives withspace tag](https://github.com/twstrike/otr3/blob/master/conversation.go#L131)
-* [Process withspace tag](https://github.com/twstrike/otr3/blob/master/whitespace.go#L37)
-* [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/query.go#L46)
+  * [Receives withspace tag](https://github.com/twstrike/otr3/blob/master/conversation.go#L131)
+  * [Process withspace tag](https://github.com/twstrike/otr3/blob/master/whitespace.go#L37)
+  * [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/query.go#L46)
 
-+ Alice and Bob exchange Data Messages to send information to each other.
+* Alice and Bob exchange Data Messages to send information to each other.
 
 High level overview
 Requesting an OTR conversation
@@ -42,29 +43,32 @@ The general idea is that Alice and Bob do an unauthenticated Diffie-Hellman (D-H
 
 Bob will be initiating the AKE with Alice.
 
-    Bob:
-        Picks a random value r (128 bits)
-        [r](https://github.com/twstrike/otr3/blob/master/ake.go#L137)
-        Picks a random value x (at least 320 bits)
-        [x](https://github.com/twstrike/otr3/blob/master/ake.go#L130)
-        Sends Alice AESr(gx), HASH(gx)
-        [Serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L143)
-        //why we are passing ourPublicValue through serializeDHCommit if its have acces to ake context? 
+
+Bob:
+  Picks a random value r (128 bits)
+    * [r](https://github.com/twstrike/otr3/blob/master/ake.go#L137)**
+  Picks a random value x (at least 320 bits)
+    * [x](https://github.com/twstrike/otr3/blob/master/ake.go#L130)**
+  Sends Alice AESr(gx), HASH(gx)
+    * [Serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L143)**
+    * **why we are passing ourPublicValue through serializeDHCommit if its have acces to ake context?** 
     
-    Alice:
-        Picks a random value y (at least 320 bits)
-        [y](https://github.com/twstrike/otr3/blob/master/ake.go#L159)
-        Sends Bob gy
-    Bob:
-        Verifies that Alice's gy is a legal value (2 <= gy <= modulus-2)
-        // TODO: we're not validating it when we receive RevealSig
-        Computes s = (gy)x
-        Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways
-        Picks keyidB, a serial number for his D-H key gx
-        Computes MB = MACm1(gx, gy, pubB, keyidB)
-        Computes XB = pubB, keyidB, sigB(MB)
-        Sends Alice r, AESc(XB), MACm2(AESc(XB))
-    Alice:
+Alice:
+  Picks a random value y (at least 320 bits)
+    * [y](https://github.com/twstrike/otr3/blob/master/ake.go#L159)
+  Sends Bob gy
+
+Bob:
+  Verifies that Alice's gy is a legal value (2 <= gy <= modulus-2)
+    * ** `// TODO: we're not validating it when we receive dhKeyMessage` ** [processDHKey](https://github.com/twstrike/otr3/blob/master/ake.go#L235)
+  Computes s = (gy)x
+  Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways
+  Picks keyidB, a serial number for his D-H key gx
+  Computes MB = MACm1(gx, gy, pubB, keyidB)
+  Computes XB = pubB, keyidB, sigB(MB)
+  Sends Alice r, AESc(XB), MACm2(AESc(XB))
+   
+Alice:
         Uses r to decrypt the value of gx sent earlier
         Verifies that HASH(gx) matches the value sent earlier
         Verifies that Bob's gx is a legal value (2 <= gx <= modulus-2)
