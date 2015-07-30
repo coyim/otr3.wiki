@@ -45,14 +45,15 @@ Bob will be initiating the AKE with Alice.
 
 
 Bob:
-  Picks a random value r (128 bits)
-    * [r](https://github.com/twstrike/otr3/blob/master/ake.go#L137)**
-  Picks a random value x (at least 320 bits)
-    * [x](https://github.com/twstrike/otr3/blob/master/ake.go#L130)**
-  Sends Alice AESr(gx), HASH(gx)
-    * [Serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L143)**
-    * **why we are passing ourPublicValue through serializeDHCommit if its have acces to ake context?** 
+    Picks a random value r (128 bits)
+      * [r](https://github.com/twstrike/otr3/blob/master/ake.go#L137)**
+    Picks a random value x (at least 320 bits)
+      * [x](https://github.com/twstrike/otr3/blob/master/ake.go#L130)**
+    Sends Alice AESr(gx), HASH(gx)
+      * [Serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L143)**
+      * **why we are passing ourPublicValue through serializeDHCommit if its have acces to ake context?** 
     
+
 Alice:
   Picks a random value y (at least 320 bits)
     * [y](https://github.com/twstrike/otr3/blob/master/ake.go#L159)
