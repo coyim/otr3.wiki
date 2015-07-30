@@ -42,25 +42,23 @@ This section outlines the version of the SIGMA protocol used as the AKE. All exp
 The general idea is that Alice and Bob do an unauthenticated Diffie-Hellman (D-H) key exchange to set up an encrypted channel, and then do mutual authentication inside that channel.
 
 Bob will be initiating the AKE with Alice.
-
-
 Bob:
-    Picks a random value r (128 bits)
-      * [r](https://github.com/twstrike/otr3/blob/master/ake.go#L137)**
-    Picks a random value x (at least 320 bits)
-      * [x](https://github.com/twstrike/otr3/blob/master/ake.go#L130)**
-    Sends Alice AESr(gx), HASH(gx)
-      * [Serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L143)**
-      * **why we are passing ourPublicValue through serializeDHCommit if its have acces to ake context?** 
+  * Picks a random value r (128 bits)
+    * [r](https://github.com/twstrike/otr3/blob/master/ake.go#L137)
+  * Picks a random value x (at least 320 bits)
+    * [x](https://github.com/twstrike/otr3/blob/master/ake.go#L130)
+  * Sends Alice AESr(gx), HASH(gx)
+    * [Serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L143)
+    * **why we are passing ourPublicValue through serializeDHCommit if its have acces to ake context?** 
     
 
 Alice:
-  Picks a random value y (at least 320 bits)
+  * Picks a random value y (at least 320 bits)
     * [y](https://github.com/twstrike/otr3/blob/master/ake.go#L159)
-  Sends Bob gy
+  * Sends Bob gy
 
 Bob:
-  Verifies that Alice's gy is a legal value (2 <= gy <= modulus-2)
+  * Verifies that Alice's gy is a legal value (2 <= gy <= modulus-2)
     * ** `// TODO: we're not validating it when we receive dhKeyMessage` ** [processDHKey](https://github.com/twstrike/otr3/blob/master/ake.go#L235)
   Computes s = (gy)x
   Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways
