@@ -70,7 +70,7 @@ Bob:
     * [computes mb](https://github.com/twstrike/otr3/blob/master/ake.go#L89)
   * Computes XB = pubB, keyidB, sigB(MB)
     * [computes xb](https://github.com/twstrike/otr3/blob/master/ake.go#L90)
-  Sends Alice r, AESc(XB), MACm2(AESc(XB))
+  * Sends Alice r, AESc(XB), MACm2(AESc(XB))
     * [generates data and serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L186)
    
 Alice:
@@ -87,21 +87,37 @@ Alice:
   * Uses m2 to verify MACm2(AESc(XB))
     * [verifyEncryptedSignatureMAC](https://github.com/twstrike/otr3/blob/master/ake.go#L359)
   * Uses c to decrypt AESc(XB) to obtain XB = pubB, keyidB, sigB(MB)
+    * [decrypt](https://github.com/twstrike/otr3/blob/master/ake.go#L364)
+  * Computes MB = MACm1(gx, gy, pubB, keyidB)
+    * [calcs mb](https://github.com/twstrike/otr3/blob/master/ake.go#L373) 
+  * Uses pubB to verify sigB(MB)
+    * [checkedSignatureVerification](https://github.com/twstrike/otr3/blob/master/ake.go#L374) 
+  * Picks keyidA, a serial number for her D-H key gy
+    * [increase ourKeyId](https://github.com/twstrike/otr3/blob/master/ake.go#L199)
+  * Computes MA = MACm1'(gy, gx, pubA, keyidA)
+    * [calculateAKEKeys](https://github.com/twstrike/otr3/blob/master/key_management.go#L225)
+  * Computes XA = pubA, keyidA, sigA(MA)
+    * [calcXb](https://github.com/twstrike/otr3/blob/master/ake.go#L90) 
+  * Sends Bob AESc'(XA), MACm2'(AESc'(XA))
+    * [encrypt and sign](https://github.com/twstrike/otr3/blob/master/ake.go#L207)
+    
+Bob:
+  * Uses m2' to verify MACm2'(AESc'(XA))
+    * [c.processEncryptedSig](https://github.com/twstrike/otr3/blob/master/ake.go#L310) 
+    * [check MACm2'](https://github.com/twstrike/otr3/blob/master/ake.go#L359) 
+  * Uses c' to decrypt AESc'(XA) to obtain XA = pubA, keyidA, sigA(MA)
+    * [decrypt](https://github.com/twstrike/otr3/blob/master/ake.go#L364)  
+  * Computes MA = MACm1'(gy, gx, pubA, keyidA)
+    * [calculates ma](https://github.com/twstrike/otr3/blob/master/ake.go#L373)
+  * Uses pubA to verify sigA(MA)
+    * [checks sig](https://github.com/twstrike/otr3/blob/master/ake.go#L374)
+ 
+If all of the verifications succeeded, Alice and Bob now know each other's Diffie-Hellman public keys, and share the value s. Alice is assured that s is known by someone with access to the private key corresponding to pubB, and similarly for Bob.
+**If V2 is no allowed we do not receive RevealSig nor SigMessage. So we have akeHasFinished to setup our state as encrypted and to generate a new DH key pair **
+`TODO: call akeHasFinished on receiveSigMessage if V2 is not allowed`
 
-Computes MB = MACm1(gx, gy, pubB, keyidB)
-        Uses pubB to verify sigB(MB)
-        Picks keyidA, a serial number for her D-H key gy
-        Computes MA = MACm1'(gy, gx, pubA, keyidA)
-        Computes XA = pubA, keyidA, sigA(MA)
-        Sends Bob AESc'(XA), MACm2'(AESc'(XA))
-    Bob:
-        Uses m2' to verify MACm2'(AESc'(XA))
-        Uses c' to decrypt AESc'(XA) to obtain XA = pubA, keyidA, sigA(MA)
-        Computes MA = MACm1'(gy, gx, pubA, keyidA)
-        Uses pubA to verify sigA(MA)
-    If all of the verifications succeeded, Alice and Bob now know each other's Diffie-Hellman public keys, and share the value s. Alice is assured that s is known by someone with access to the private key corresponding to pubB, and similarly for Bob.
 
-Exchanging data
+###Exchanging data
 
 This section outlines the method used to protect data being exchanged between Alice and Bob. As above, all exponentiations are done modulo a particular 1536-bit prime, and g is a generator of that group, as indicated in the detailed description below.
 
