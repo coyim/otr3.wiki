@@ -113,8 +113,9 @@ Bob:
     * [checks sig](https://github.com/twstrike/otr3/blob/master/ake.go#L374)
  
 If all of the verifications succeeded, Alice and Bob now know each other's Diffie-Hellman public keys, and share the value s. Alice is assured that s is known by someone with access to the private key corresponding to pubB, and similarly for Bob.
-**If V2 is no allowed we do not receive RevealSig nor SigMessage. So we have akeHasFinished to setup our state as encrypted and to generate a new DH key pair **
-`TODO: call akeHasFinished on receiveSigMessage if V2 is not allowed`
+
+**If V2 is no allowed we do not process RevealSig nor SigMessage. So we have akeHasFinished to setup our state as encrypted and to generate a new DH key pair**
+`//TODO: call akeHasFinished on receiveSigMessage if V2 is not allowed`
 
 
 ###Exchanging data
