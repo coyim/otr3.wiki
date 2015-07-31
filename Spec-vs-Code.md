@@ -62,9 +62,9 @@ Bob:
     * `// TODO: we're not validating it when we receive dhKeyMessage` [processDHKey](https://github.com/twstrike/otr3/blob/master/ake.go#L235)
   * Computes s = (gy)x
     * [calcDHSharedSecret](https://github.com/twstrike/otr3/blob/master/ake.go#L177)
-  Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways
+  * Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways
     * [calcAKEKeys](https://github.com/twstrike/otr3/blob/master/ake.go#L177)
-  Picks keyidB, a serial number for his D-H key gx
+  * Picks keyidB, a serial number for his D-H key gx
     * [Increase keyId](https://github.com/twstrike/otr3/blob/master/ake.go#L178)
   * Computes MB = MACm1(gx, gy, pubB, keyidB)
     * [computes mb](https://github.com/twstrike/otr3/blob/master/ake.go#L89)
