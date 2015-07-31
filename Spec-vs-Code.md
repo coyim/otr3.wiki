@@ -22,7 +22,7 @@ Our code
     * **ensureAKE initialize authState machine.** 
     * **Maybe dhCommitMessage shouldn't initialize stateMachine**
 
-  * [Receives withspace tag](https://github.com/twstrike/otr3/blob/master/conversation.go#L131)
+  * [Receives whitespace tag](https://github.com/twstrike/otr3/blob/master/conversation.go#L131)
   * [Process withspace tag](https://github.com/twstrike/otr3/blob/master/whitespace.go#L37)
   * [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/query.go#L46)
 
@@ -59,23 +59,36 @@ Alice:
 
 Bob:
   * Verifies that Alice's gy is a legal value (2 <= gy <= modulus-2)
-    * ** `// TODO: we're not validating it when we receive dhKeyMessage` ** [processDHKey](https://github.com/twstrike/otr3/blob/master/ake.go#L235)
-  Computes s = (gy)x
+    * `// TODO: we're not validating it when we receive dhKeyMessage` [processDHKey](https://github.com/twstrike/otr3/blob/master/ake.go#L235)
+  * Computes s = (gy)x
+    * [calcDHSharedSecret](https://github.com/twstrike/otr3/blob/master/ake.go#L177)
   Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways
+    * [calcAKEKeys](https://github.com/twstrike/otr3/blob/master/ake.go#L177)
   Picks keyidB, a serial number for his D-H key gx
-  Computes MB = MACm1(gx, gy, pubB, keyidB)
-  Computes XB = pubB, keyidB, sigB(MB)
+    * [Increase keyId](https://github.com/twstrike/otr3/blob/master/ake.go#L178)
+  * Computes MB = MACm1(gx, gy, pubB, keyidB)
+    * [computes mb](https://github.com/twstrike/otr3/blob/master/ake.go#L89)
+  * Computes XB = pubB, keyidB, sigB(MB)
+    * [computes xb](https://github.com/twstrike/otr3/blob/master/ake.go#L90)
   Sends Alice r, AESc(XB), MACm2(AESc(XB))
+    * [generates data and serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L186)
    
 Alice:
-        Uses r to decrypt the value of gx sent earlier
-        Verifies that HASH(gx) matches the value sent earlier
-        Verifies that Bob's gx is a legal value (2 <= gx <= modulus-2)
-        Computes s = (gx)y (note that this will be the same as the value of s Bob calculated)
-        Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways (the same as Bob)
-        Uses m2 to verify MACm2(AESc(XB))
-        Uses c to decrypt AESc(XB) to obtain XB = pubB, keyidB, sigB(MB)
-        Computes MB = MACm1(gx, gy, pubB, keyidB)
+  * Uses r to decrypt the value of gx sent earlier
+    * [extracts r](https://github.com/twstrike/otr3/blob/master/messages.go#L94)
+  * Verifies that HASH(gx) matches the value sent earlier
+    * [checkDecryptedGx](https://github.com/twstrike/otr3/blob/master/ake.go#L270)
+  * Verifies that Bob's gx is a legal value (2 <= gx <= modulus-2)
+    * [extractGx](https://github.com/twstrike/otr3/blob/master/ake.go#L390)
+  * Computes s = (gx)y (note that this will be the same as the value of s Bob calculated)
+    * [calcDHSharedSecret](https://github.com/twstrike/otr3/blob/master/ake.go#L278)        
+  * Computes two AES keys c, c' and four MAC keys m1, m1', m2, m2' by hashing s in various ways (the same as Bob)
+    * [calcAKEKeys](https://github.com/twstrike/otr3/blob/master/ake.go#L278)
+  * Uses m2 to verify MACm2(AESc(XB))
+    * [verifyEncryptedSignatureMAC](https://github.com/twstrike/otr3/blob/master/ake.go#L359)
+  * Uses c to decrypt AESc(XB) to obtain XB = pubB, keyidB, sigB(MB)
+
+Computes MB = MACm1(gx, gy, pubB, keyidB)
         Uses pubB to verify sigB(MB)
         Picks keyidA, a serial number for her D-H key gy
         Computes MA = MACm1'(gy, gx, pubA, keyidA)
