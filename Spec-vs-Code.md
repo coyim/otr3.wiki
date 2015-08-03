@@ -11,20 +11,15 @@ OTR assumes a network model which provides in-order delivery of messages, but th
 
 * Bob initiates the authenticated key exchange (AKE) with Alice. Versions 2 and 3 of OTR use a variant of the SIGMA protocol as its AKE.
 Our code
-  * [Receives query message](https://github.com/twstrike/otr3/blob/master/conversation.go#L126)
-  * [Process Query Message](https://github.com/twstrike/otr3/blob/master/query.go#L61)
-  * [Analyze if is valid version](https://github.com/twstrike/otr3/blob/master/query.go#L31)
-  * [Sets the version to the conversation](https://github.com/twstrike/otr3/blob/master/query.go#L31)
-    * **this logic is duplicated in** [receiveAKE:L48](https://github.com/twstrike/otr3/blob/master/auth_state_machine.go#L48) 
+  * [Receives query message](https://github.com/twstrike/otr3/blob/master/receive.go#L115)
+  * [Process Query Message](https://github.com/twstrike/otr3/blob/master/query.go#L64)
+  * [Analyze if is valid version](https://github.com/twstrike/otr3/blob/master/query.go#L35)
+  * [Sets the version to the conversation](https://github.com/twstrike/otr3/blob/master/query.go#L68)
   * [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/query.go#L70)
-    * **Duplicated code:** 
-    * **dhCommitMessage initilize authState machine**
-    * **ensureAKE initialize authState machine.** 
-    * **Maybe dhCommitMessage shouldn't initialize stateMachine**
 
-  * [Receives whitespace tag](https://github.com/twstrike/otr3/blob/master/conversation.go#L131)
-  * [Process withspace tag](https://github.com/twstrike/otr3/blob/master/whitespace.go#L37)
-  * [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/query.go#L46)
+  * [Receives whitespace tag](https://github.com/twstrike/otr3/blob/master/receive.go#L118)
+  * [Process withespace tag](https://github.com/twstrike/otr3/blob/master/whitespace.go#L34)
+  * [Sends back DH commit message](https://github.com/twstrike/otr3/blob/master/whitespace.go#L63)
 
 * Alice and Bob exchange Data Messages to send information to each other.
 
@@ -44,9 +39,9 @@ The general idea is that Alice and Bob do an unauthenticated Diffie-Hellman (D-H
 Bob will be initiating the AKE with Alice.
 Bob:
   * Picks a random value r (128 bits)
-    * [r](https://github.com/twstrike/otr3/blob/master/ake.go#L137)
+    * [r](https://github.com/twstrike/otr3/blob/master/ake.go#L103)
   * Picks a random value x (at least 320 bits)
-    * [x](https://github.com/twstrike/otr3/blob/master/ake.go#L130)
+    * [x](https://github.com/twstrike/otr3/blob/master/ake.go#L96)
   * Sends Alice AESr(gx), HASH(gx)
     * [Serialize](https://github.com/twstrike/otr3/blob/master/ake.go#L143)
     * **why we are passing ourPublicValue through serializeDHCommit if its have acces to ake context?** 
